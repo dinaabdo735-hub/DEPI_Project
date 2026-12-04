@@ -3,7 +3,3 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 .env
-mlruns/
-mlflow.db
-*.db
-.ipynb_checkpoints/

@@ -9,9 +9,3 @@ tests/
 *.md
 Dockerfile
 .dockerignore
-notebooks/
-mlflow_tracking/
-docs/
-data/
-mlruns/
-*.db

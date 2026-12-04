@@ -1,71 +1,126 @@
-# Credit Risk Prediction: an end-to-end MLOps project (DEPI)
+# Task 4 — Credit Risk Prediction API
 
-Predicts whether a loan applicant is likely to default. The project covers data and modeling, experiment tracking
-and model registry (MLflow), a prediction API (FastAPI), and containerization with CI (Docker, GitHub Actions).
+## Purpose
 
-## Result
-| | |
-|---|---|
-| Model | Gradient Boosting (HistGradientBoostingClassifier, class_weight=balanced) |
-| Decision threshold | 0.47 (default risk if probability >= 0.47) |
-| Test precision / recall | about 0.81 / 0.80 |
-| CV ROC-AUC / PR-AUC | 0.944 / 0.899 |
+This FastAPI service exposes the model handed over by Task 3 through `POST /predict`. It loads the exported MLflow model, accepts one raw applicant record, and returns the default probability and the decision made with the saved threshold.
 
-The model was selected with an explicit rule: highest recall among the models with cross-validated precision >= 0.80.
+## Model handoff used
 
-![Recall vs precision](docs/images/mlflow_scatter_recall_precision.png)
+- Registered model metadata: `credit-risk-model`, version `1`
+- Model artifact: `exported_model/`
+- Model algorithm: Gradient Boosting (as documented in the Task 3 handoff)
+- Threshold: read from `exported_model/threshold.txt` (handoff value `0.47`)
+- Input: the 11 raw features specified in `DENAHANDOFF.md`
+- Preprocessing: already included in the saved model pipeline; do not preprocess the API input a second time
 
-## Repository structure
+The exported model is kept unchanged. `features.py` is next to `main.py` because the saved MLflow model references `features.mark_invalid_as_nan`.
+
+## Project structure
+
+```text
+Task4_Prediction_API/
+├── main.py
+├── features.py
+├── requirements.txt
+├── sample_input.json
+├── README.md
+├── exported_model/
+│   ├── MLmodel
+│   ├── model.skops
+│   ├── threshold.txt
+│   ├── versions.txt
+│   └── ...
+└── tests/
+    └── test_api.py
 ```
-.
-├── main.py, features.py        FastAPI service (Task 4); features.py holds the preprocessing code the saved model needs
-├── exported_model/             The exported MLflow model + threshold.txt + versions.txt
-├── requirements.txt            Pinned dependencies (they match the versions the model was trained with)
-├── sample_input.json           Example request
-├── tests/                      API tests (pytest)
-├── Dockerfile, .dockerignore   Container image (Task 5)
-├── .github/workflows/ci.yml    CI: tests, image build, container smoke test (Task 5)
-├── notebooks/                  Data preparation, EDA and model development notebooks
-├── mlflow_tracking/            MLflow training / registry / export scripts (Task 3)
-├── docs/                       Report (PDF), screenshots, handoff notes and per-task READMEs
-└── data/                       Put credit_risk_dataset.csv here (not needed for the API)
-```
 
-| Part | Where |
-|---|---|
-| Data & modeling | `notebooks/` |
-| Experiment tracking & model registry | `mlflow_tracking/`, `docs/MLflow_Project_Report.pdf` |
-| Prediction API | `main.py`, `tests/`, `docs/Task4_API_README.md` |
-| Docker & CI/CD | `Dockerfile`, `.github/workflows/ci.yml`, `docs/Task5_Docker_README.md` |
-| Deployment | not included yet |
+## Setup
 
-## Quick start: run the API with Docker
+Use Python 3.13.6, matching the model handoff. From this folder run:
+
 ```bash
-docker build -t credit-risk-api .
-docker run --rm -p 8000:8000 credit-risk-api
-```
-- `http://127.0.0.1:8000/health` should show `"model_loaded": true`
-- `http://127.0.0.1:8000/docs` is the Swagger UI for `POST /predict`
-
-Example:
-```bash
-curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" --data-binary @sample_input.json
-```
-Response:
-```json
-{"default_probability": 0.119144, "threshold": 0.47, "decision": 0, "risk_classification": "LOW_RISK"}
+python -m venv .venv
 ```
 
-## Run the API without Docker
-Use Python 3.13 and the pinned requirements:
+Windows:
+
 ```bash
+.venv\Scripts\activate
+```
+
+macOS/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Install the pinned dependencies:
+
+```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
+
+## Run the API
+
+```bash
 uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-## Retrain / re-register the model
-See `mlflow_tracking/README.md`.
+Open the interactive Swagger documentation at `http://127.0.0.1:8000/docs`.
 
-## Notes
-- Do not change the library versions in `requirements.txt` without re-testing: the saved model was trained with scikit-learn 1.9.1 and may not load with other versions.
-- `loan_grade` must be one of A to G; other values are rejected with HTTP 422.
+Other endpoints:
+
+- `GET /` — service welcome message
+- `GET /health` — checks whether the model and threshold can load
+- `POST /predict` — predicts default probability and risk decision
+
+## Test the endpoint
+
+With the server running, send `sample_input.json` to `POST http://127.0.0.1:8000/predict` using Swagger UI, Postman, or curl:
+
+```bash
+curl -X POST "http://127.0.0.1:8000/predict" \
+  -H "Content-Type: application/json" \
+  --data-binary @sample_input.json
+```
+
+The response contains:
+
+```json
+{
+  "default_probability": 0.123456,
+  "threshold": 0.47,
+  "decision": 0,
+  "risk_classification": "LOW_RISK"
+}
+```
+
+The probability shown above is an illustrative response shape, not a measured prediction for the sample applicant.
+
+Decision rule from the Task 3 handoff:
+
+- `decision = 1` when `default_probability >= threshold` (high risk)
+- `decision = 0` otherwise (low risk)
+
+## Input validation
+
+Pydantic validates the 11 fields and rejects unknown extra fields. In particular, `loan_grade` must be one of `A` through `G`. Invalid request bodies return HTTP `422` before model inference. `person_emp_length` and `loan_int_rate` accept `null` because the handoff allows missing values.
+
+## Automated tests
+
+```bash
+pytest -q
+```
+
+The tests mock the model to verify the endpoint response and input validation without changing or retraining the handed-over model. After installing the exact dependencies, also run the team's original `predict_example.py` logic against `exported_model` as a model-loading smoke test if needed.
+
+## Error handling
+
+- `422` — invalid input schema or field values
+- `503` — model artifacts cannot be loaded by the health check
+- `500` — unexpected prediction-time failure
+
+## Scope boundary
+
+This package implements Task 4 (Prediction API). Docker containerization and GitHub Actions CI/CD belong to Task 5, while cloud hosting and end-to-end deployment belong to Task 6.
