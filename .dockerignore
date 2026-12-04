@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+.github/
+.env
+tests/
+*.md
+Dockerfile
+.dockerignore
+notebooks/
+mlflow_tracking/
+docs/
+data/
+mlruns/
+*.db
