@@ -124,3 +124,30 @@ The tests mock the model to verify the endpoint response and input validation wi
 ## Scope boundary
 
 This package implements Task 4 (Prediction API). Docker containerization and GitHub Actions CI/CD belong to Task 5, while cloud hosting and end-to-end deployment belong to Task 6.
+## Deployment and Integration
+
+The Credit Risk Prediction API has been successfully deployed locally using Docker and FastAPI.
+
+### Deployment Results
+
+- Docker image built successfully.
+- Container is running and healthy.
+- ML model loaded successfully.
+- Low-risk and high-risk predictions verified.
+- Invalid input validation verified.
+- GitHub Actions CI pipeline passed.
+- Automated unit tests and Docker smoke tests passed.
+
+### Documentation
+
+- [Deployment Guide](DEPLOYMENT.md)
+- [Deployment Report](Deployment_Report.pdf)
+- [Deployment Evidence](deployment_evidence/deployment_evidence/)
+
+### Local API
+
+- Swagger UI: http://localhost:8000/docs
+- Health Check: http://localhost:8000/health
+- Prediction Endpoint: POST /predict
+
+Deployment Environment: Local Docker.
