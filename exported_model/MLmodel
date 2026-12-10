@@ -1,29 +1,26 @@
-artifact_path: file:D:/DEPI PROJECT/mlruns/1/models/m-9cf333de6bd643eaa2ea8489b98e20db/artifacts
+artifact_path: file:D:/DEPI PROJECT/mlflow_tracking/mlruns/1/models/m-11cf894495b84f9bb0f3b531261a287f/artifacts
 flavors:
   python_function:
     env:
       conda: conda.yaml
       virtualenv: python_env.yaml
     loader_module: mlflow.sklearn
-    model_path: model.skops
+    model_path: model.pkl
     predict_fn: predict
     python_version: 3.13.6
   sklearn:
     code: null
-    pickled_model: model.skops
-    serialization_format: skops
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
     sklearn_version: 1.9.1
-    skops_trusted_types:
-    - features.mark_invalid_as_nan
-    - numpy.dtype
-    - sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor
+    skops_trusted_types: null
 is_signature_from_type_hint: false
 mlflow_version: 3.17.0
-model_id: m-9cf333de6bd643eaa2ea8489b98e20db
-model_size_bytes: 1240367
-model_uuid: m-9cf333de6bd643eaa2ea8489b98e20db
+model_id: m-11cf894495b84f9bb0f3b531261a287f
+model_size_bytes: 1454160
+model_uuid: m-11cf894495b84f9bb0f3b531261a287f
 prompts: null
-run_id: da2e4eb0eaf749f1b6d772dd2d02b353
+run_id: 365a72ed77904da49afcfdc9a543e9ba
 saved_input_example_info:
   artifact_path: input_example.json
   pandas_orient: split
@@ -39,8 +36,8 @@ signature:
     false}, {"type": "double", "name": "loan_percent_income", "required": true}, {"type":
     "string", "name": "cb_person_default_on_file", "required": true}, {"type": "double",
     "name": "cb_person_cred_hist_length", "required": true}]'
-  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1,
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float32", "shape": [-1,
     2]}}]'
   params: null
 type_hint_from_example: false
-utc_time_created: '2026-11-27 09:09:47.143063'
+utc_time_created: '2026-12-09 18:20:53.914371'

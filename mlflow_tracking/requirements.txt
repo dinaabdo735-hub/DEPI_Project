@@ -1,0 +1,6 @@
+mlflow==3.17.0
+scikit-learn==1.9.1
+pandas==2.3.2
+numpy==2.3.2
+matplotlib
+xgboost

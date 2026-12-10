@@ -10,6 +10,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# XGBoost needs the OpenMP runtime, which the slim image does not include
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+
 # Install dependencies first so Docker can cache this layer
 COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
