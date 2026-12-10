@@ -37,7 +37,7 @@ The model was selected by the highest cross-validated PR-AUC among Random Forest
 | Prediction API | `main.py`, `tests/`, `docs/Task4_API_README.md` |
 | Docker & CI/CD | `Dockerfile`, `.github/workflows/ci.yml`, `docs/Task5_Docker_README.md` |
 | Web app | `frontend/` |
-| Deployment | not included yet |
+| Local deployment | `docs/LOCAL_DEPLOYMENT.md` |
 
 ## Quick start: run the API with Docker
 ```bash
@@ -55,6 +55,10 @@ Response:
 ```json
 {"default_probability": <0 to 1>, "threshold": 0.35, "decision": <0 or 1>, "risk_classification": "LOW_RISK or HIGH_RISK"}
 ```
+
+## Completed local deployment
+
+The FastAPI API and Streamlit frontend have been run and tested locally with Docker Desktop. The exported XGBoost model loads with decision threshold `0.35`. See the [local deployment guide](docs/LOCAL_DEPLOYMENT.md) for the two-container setup, endpoint checks, and stop/restart commands. No cloud service is needed.
 
 ## Run the API without Docker
 Use Python 3.13 and the pinned requirements:
